@@ -22,16 +22,16 @@ tA=save(A,'test_screw_posts.stl')
 W,Hh,T=104,34,2
 B=box(0,0,0,W,Hh,T)
 # button hole
-B=B-cyl(12.4,T+2,12,17,-1)
+B=B-cyl(12.4,T+2,11,17,-1)
 # cable hole
-B=B-cyl(5.0,T+2,30,17,-1)
+B=B-cyl(5.0,T+2,25,17,-1)
 # switch
-B=B-box(40-9.6,17-6.6,-1,40+9.6,17+6.6,T+1)
+B=B-box(44-9.6,17-6.6,-1,44+9.6,17+6.6,T+1)
 # Type-C: rounded slot 11x4.5 + thinned area 18x10 down to 1 mm (from the back side)
-B=B-rslot(11,4.5,2.0).extrude(T+2).translate([68,17,-1])
-B=B-rslot(18,10,2.5).extrude(1.0).translate([68,17,-0.01])   # pocket on the side facing the bed = inside
+B=B-rslot(11,4.5,2.0).extrude(T+2).translate([70,17,-1])
+B=B-rslot(18,10,2.5).extrude(1.0).translate([70,17,-0.01])   # pocket on the side facing the bed = inside
 # countersunk screw holes: clearance 3.5 and 4.5, head up to 7 mm
-for x,d in ((86,3.5),(97,4.5)):
+for x,d in ((89,3.5),(99,4.5)):
     B=B-cyl(d,T+2,x,17,-1)
     B=B-cyl(d,0.01,x,17,T-0.01) - M.cylinder(T*0.9,d/2,7.2/2).translate([x,17,T*0.1+0.001])
 tB=save(B,'test_wall_panel.stl')
