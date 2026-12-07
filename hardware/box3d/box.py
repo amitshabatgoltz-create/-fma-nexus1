@@ -2,7 +2,7 @@ import manifold3d as m, numpy as np, trimesh, math
 from manifold3d import Manifold as M, CrossSection as CS
 m.set_circular_segments(64)
 # ================= measured / tested values (mm) =================
-LIN,WIN,HIN = 136,84,32         # inside size
+LIN,WIN,HIN = 150,84,32         # inside size
 T=2.0; T_USB=1.5; FLOOR=2.0; LID=2.5
 R=5; ROUND=2.0                  # corner radius, edge rounding
 L,W = LIN+2*T, WIN+2*T          # 140 x 88
@@ -14,11 +14,11 @@ USB_W,USB_H = 9.2,3.2; USB_Z = 11.25
 SW_W,SW_H = 19.2,13.2
 PK_H,PK_T,GAP = 4.0,1.2,0.5     # pocket walls: height, thickness, clearance
 # layout, inside coordinates (x from the Type-C wall, y from the IRF-side wall)
-CHG=(0,8,25,28); BAT=(8,54,58,84); NANO=(60,60,105,78); WAGO=(110,54,129,84)
-IRF=[(27,20,61,45),(62,20,96,45),(97,20,131,45)]
-USB_Y=18; SW_Y=18; CABLE_Y=48.5
-BTN_X=(13,33,53); BTN_Y=69
-STK=(100,40,56,30,0.6)          # sticker recess: cx, cy, w, h, depth (inside coords)
+CHG=(125,9,150,29); BAT=(5,12,35,62); NANO=(43,8,88,26); WAGO=(92,2,111,32)
+IRF=[(38,39,72,64),(74,39,108,64),(110,39,144,64)]
+USB_Y=19; SW_Y=19; CABLE_Y=35.5
+BTN_X=(20,20,20); BTN_YS=(22,42,62)
+
 # ================================================================
 def ix(x): return x+T
 def iy(y): return y+T
@@ -77,16 +77,16 @@ outer=rounded_slab(L,W,HB,R,0,ROUND)
 cav=rrect(LIN,WIN,R-T).translate([T,T]).extrude(HB).translate([0,0,FLOOR])
 base=outer-cav
 # thin the Type-C wall to 1.5 from the inside
-base=base-box(T_USB,T+R,FLOOR,T+0.01,W-T-R,HB+1)
+base=base-box(L-T-0.01,T+R,FLOOR,L-T_USB,W-T-R,HB+1)
 # posts
 for (px,py) in posts:
     base=base+cyl(POST,HB-FLOOR,px,py,FLOOR)
     base=base-cyl(PILOT,28.5,px,py,HB-28)
 # pockets
 parts=[]
-parts+=walls(*CHG,open_side='xmin')
-parts+=walls(*BAT,open_side='ymax')
-parts+=walls(*WAGO,open_side='ymax',h=6)
+parts+=walls(*CHG,open_side='xmax')
+parts+=walls(*BAT)
+parts+=walls(*WAGO,open_side='ymin',h=6)
 parts+=corners(*NANO)
 for r in IRF: parts+=corners(*r)
 for p in parts: base=base+p
@@ -96,10 +96,10 @@ base=base-rslot(USB_W,USB_H).extrude(T+2).rotate([0,90,0]).translate([-1,iy(USB_
 
 # rotate maps (x,y,z)->(z,y,-x): build slot so its long side runs along y
 usb=rslot(USB_H,USB_W).extrude(T+2)          # w along x(=z after rot), h along y
-usb=usb.rotate([0,90,0]).translate([-1,iy(USB_Y),USB_Z])
+usb=usb.rotate([0,90,0]).translate([L-T-1,iy(USB_Y),USB_Z])
 base=base-usb
 sw_z=FLOOR+10+3.0+SW_H/2                      # above the charger (10 high) with 3 mm gap
-base=base-box(-1,iy(SW_Y)-SW_W/2,sw_z-SW_H/2,T+1,iy(SW_Y)+SW_W/2,sw_z+SW_H/2)
+base=base-box(L-T-1,iy(SW_Y)-SW_W/2,sw_z-SW_H/2,L+1,iy(SW_Y)+SW_W/2,sw_z+SW_H/2)
 # cable U-slot at the far end wall, open at the top (lid closes it)
 cz=HB-CABLE/2
 base=base-box(L-T-1,iy(CABLE_Y)-CABLE/2,cz,L+1,iy(CABLE_Y)+CABLE/2,HB+1)
@@ -112,24 +112,39 @@ lo=rrect(LIN-0.6,WIN-0.6,R-T).translate([T+0.3,T+0.3]); li=rrect(LIN-3.4,WIN-3.4
 lip=(lo.extrude(2.5)-li.extrude(2.5)).translate([0,0,HB-2.5])
 for (px,py) in posts: lip=lip-box(px-9,py-9,HB-3,px+9,py+9,HB+0.1)
 lip=lip-box(L-T-3,iy(CABLE_Y)-5,HB-3,L,iy(CABLE_Y)+5,HB+0.1)
-lip=lip-box(-1,iy(SW_Y)-12,HB-3,T+3,iy(SW_Y)+12,HB+0.1)    # clear the switch body
+lip=lip-box(L-T-3,iy(SW_Y)-12,HB-3,L+1,iy(SW_Y)+12,HB+0.1)    # clear the switch body
 lid=lid+lip
 for (px,py) in posts:
     lid=lid-cyl(CLEAR,LID+4,px,py,HB-3)
     cs_d=(HEAD-CLEAR)/2
     lid=lid-cyl(CLEAR,0.01,px,py,HB+LID-cs_d,HEAD)  # placeholder
     lid=lid-M.cylinder(cs_d+0.01,CLEAR/2,HEAD/2).translate([px,py,HB+LID-cs_d])
-for x in BTN_X: lid=lid-cyl(BTN,LID+2,ix(x),iy(BTN_Y),HB-1)
-sx,sy,swd,sh,sd=STK
-lid=lid-box(ix(sx)-swd/2,iy(sy)-sh/2,HB+LID-sd,ix(sx)+swd/2,iy(sy)+sh/2,HB+LID+1)
+for x,y in zip(BTN_X,BTN_YS): lid=lid-cyl(BTN,LID+2,ix(x),iy(y),HB-1)
+# engraved logo FMΛ on the lid (top face), letters 30 high, stroke 5
+LX,LY,LH,ST,DEP=59,29,26,4.5,0.8
+def bar(x0,y0,x1,y1): return box(ix(x0),iy(y0),HB+LID-DEP,ix(x1),iy(y1),HB+LID+1)
+def slant(xa,ya,xb,yb,w):
+    pts=[(ix(xa)-w/2,iy(ya)),(ix(xa)+w/2,iy(ya)),(ix(xb)+w/2,iy(yb)),(ix(xb)-w/2,iy(yb))]
+    a=sum(pts[i][0]*pts[(i+1)%4][1]-pts[(i+1)%4][0]*pts[i][1] for i in range(4))
+    if a<0: pts=pts[::-1]
+    cs=CS([pts])
+    return cs.extrude(DEP+1).translate([0,0,HB+LID-DEP])
+LW=18; G=5
+x=LX   # F
+logo=[bar(x,LY,x+ST,LY+LH), bar(x,LY+LH-ST,x+LW,LY+LH), bar(x,LY+LH/2-ST/2+2,x+LW-5,LY+LH/2+ST/2+2)]
+x+=LW+G  # M
+logo+=[bar(x,LY,x+ST,LY+LH), bar(x+LW-ST,LY,x+LW,LY+LH), slant(x+ST/2,LY+LH,x+LW/2,LY+LH*0.38,ST*1.1), slant(x+LW-ST/2,LY+LH,x+LW/2,LY+LH*0.38,ST*1.1)]
+x+=LW+G  # Λ
+logo+=[slant(x+2,LY,x+LW/2,LY+LH,ST*1.15), slant(x+LW-2,LY,x+LW/2,LY+LH,ST*1.15)]
+for p in logo: lid=lid-p
 
 # ---------------- export ----------------
 def tm(man):
     me=man.to_mesh(); return trimesh.Trimesh(me.vert_properties[:,:3],me.tri_verts)
 tb=tm(base); tl=tm(lid)
-tb.export('fma_box2_bottom.stl')
+tb.export('fma_box3_bottom.stl')
 tlp=tl.copy(); tlp.apply_transform(trimesh.transformations.rotation_matrix(np.pi,[1,0,0])); tlp.apply_translation([0,0,-tlp.bounds[0][2]])
-tlp.export('fma_box2_lid.stl')
+tlp.export('fma_box3_lid.stl')
 for n,t in (('bottom',tb),('lid',tlp)):
     print(f"{n}: watertight={t.is_watertight} {t.volume/1000*1.27:.0f} g PETG  size={np.round(t.extents,1)}")
-np.save('b2_v.npy',tb.vertices); np.save('b2_f.npy',tb.faces); np.save('l2_v.npy',tl.vertices); np.save('l2_f.npy',tl.faces)
+np.save('b3_v.npy',tb.vertices); np.save('b3_f.npy',tb.faces); np.save('l3_v.npy',tl.vertices); np.save('l3_f.npy',tl.faces)
