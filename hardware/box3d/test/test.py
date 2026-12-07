@@ -28,10 +28,10 @@ B=B-cyl(5.0,T+2,25,17,-1)
 # switch
 B=B-box(44-9.6,17-6.6,-1,44+9.6,17+6.6,T+1)
 # Type-C: rounded slot 11x4.5 + thinned area 18x10 down to 1 mm (from the back side)
-B=B-rslot(11,4.5,2.0).extrude(T+2).translate([70,17,-1])
-B=B-rslot(18,10,2.5).extrude(1.0).translate([70,17,-0.01])   # pocket on the side facing the bed = inside
+B=B-rslot(11,4.5,2.0).extrude(T+2).translate([93,17,-1])
+B=B-box(85,11,-0.01,W+1,23,1.0)   # thin area open to the panel edge, so the USB-A can pass   # pocket on the side facing the bed = inside
 # countersunk screw holes: clearance 3.5 and 4.5, head up to 7 mm
-for x,d in ((89,3.5),(99,4.5)):
+for x,d in ((64,3.5),(74,4.5)):
     B=B-cyl(d,T+2,x,17,-1)
     B=B-cyl(d,0.01,x,17,T-0.01) - M.cylinder(T*0.9,d/2,7.2/2).translate([x,17,T*0.1+0.001])
 tB=save(B,'test_wall_panel.stl')
