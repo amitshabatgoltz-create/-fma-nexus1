@@ -84,7 +84,11 @@ for (px,py) in posts:
     base=base-cyl(PILOT,28.5,px,py,HB-28)
 # pockets
 parts=[]
-parts+=walls(*CHG,open_side='xmax')
+parts+=walls(*CHG,open_side='xmax',h=7.5)   # taller: the board sits on the USB-A, about 5.3 mm up
+# two small posts under the back of the charger board (the side without the USB-A), level with the USB-A
+CHG_POST_H=5.3
+for py in (CHG[1]+2.5, CHG[3]-2.5):
+    parts.append(cyl(3.0,CHG_POST_H,ix(CHG[0]+2.5),iy(py),FLOOR))
 parts+=walls(*BAT)
 parts+=walls(*WAGO,open_side='ymin',h=6)
 parts+=corners(*NANO)
@@ -142,9 +146,9 @@ for p in logo: lid=lid-p
 def tm(man):
     me=man.to_mesh(); return trimesh.Trimesh(me.vert_properties[:,:3],me.tri_verts)
 tb=tm(base); tl=tm(lid)
-tb.export('fma_box3_bottom.stl')
+tb.export('fma_box_bottom.stl')
 tlp=tl.copy(); tlp.apply_transform(trimesh.transformations.rotation_matrix(np.pi,[1,0,0])); tlp.apply_translation([0,0,-tlp.bounds[0][2]])
-tlp.export('fma_box3_lid.stl')
+tlp.export('fma_box_lid.stl')
 for n,t in (('bottom',tb),('lid',tlp)):
     print(f"{n}: watertight={t.is_watertight} {t.volume/1000*1.27:.0f} g PETG  size={np.round(t.extents,1)}")
 np.save('b3_v.npy',tb.vertices); np.save('b3_f.npy',tb.faces); np.save('l3_v.npy',tl.vertices); np.save('l3_f.npy',tl.faces)
