@@ -90,7 +90,7 @@ CHG_POST_H=5.3
 for py in (CHG[1]+2.5, CHG[3]-2.5):
     parts.append(cyl(3.0,CHG_POST_H,ix(CHG[0]+2.5),iy(py),FLOOR))
 parts+=walls(*BAT)
-parts+=walls(*WAGO,open_side='ymin',h=6)
+parts+=walls(*WAGO,open_side='ymin',h=2.0)   # low: the wires go into the bottom Wago over these walls
 parts+=corners(*NANO)
 for r in IRF: parts+=corners(*r)
 for p in parts: base=base+p
