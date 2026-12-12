@@ -24,8 +24,9 @@ PHOTO_W, PHOTO_H = 300.0, 241.0
 FIT = 0.5             # clearance around the photo, each side
 LIP = 3.0             # frame covers this much of the photo edge, each side
 B = 18.0              # visible frame width
-RABBET_D = 3.2        # pocket depth at the back: photo (~0.3) + back panel
-PHOTO_T = 0.3
+PHOTO_T = 3.0         # the photo is 3 mm thick (mounted)
+PANEL_BASE = 2.4     # back panel thickness
+RABBET_D = PHOTO_T + PANEL_BASE - 0.1   # pocket depth; panel stands 0.1 mm proud
 PANEL_T = RABBET_D - PHOTO_T + 0.1   # back panel stands 0.1 mm proud so the buttons press it
 PANEL_FIT = 0.3       # panel clearance in the pocket, each side
 
@@ -41,23 +42,27 @@ OW, OH = WW + 2 * B, WH + 2 * B
 S_RAB = (RW - WW) / 2                                 # pocket edge, measured from window edge
 
 
+LIP_MIN = 3.0         # thickness of the lip in front of the photo
+ZUP = max(0.0, RABBET_D + LIP_MIN - 7.0)   # raise the front so the lip stays strong
+
 # ---------------- profile (s = outward from window edge, z = up from the back) ----------------
 def front_curve():
+    Z = ZUP
     pts = []
     # small round bead at the window edge
     for t in np.linspace(math.pi, 0, 16):
-        pts.append((1.5 + 1.5 * math.cos(t), 7.0 + 1.2 * math.sin(t)))
-    pts.append((3.6, 7.0))
+        pts.append((1.5 + 1.5 * math.cos(t), Z + 7.0 + 1.2 * math.sin(t)))
+    pts.append((3.6, Z + 7.0))
     # cove rising to the top
     for th in np.linspace(0, math.pi / 2, 20)[1:]:
-        pts.append((3.6 + 7.4 * math.sin(th), 7.0 + 3.0 * (1 - math.cos(th))))
+        pts.append((3.6 + 7.4 * math.sin(th), Z + 7.0 + 3.0 * (1 - math.cos(th))))
     # flat top, then round over to the outer side
     for ph in np.linspace(0, math.pi / 2, 14):
-        pts.append((15.0 + 3.0 * math.sin(ph), 7.0 + 3.0 * math.cos(ph)))
+        pts.append((15.0 + 3.0 * math.sin(ph), Z + 7.0 + 3.0 * math.cos(ph)))
     return pts
 
 
-T = 10.0
+T = 10.0 + ZUP
 prof = [(0.0, 0.0), (B, 0.0)] + front_curve()[::-1]   # closed: back, outer side, front (outer->inner)
 # drop exact duplicates
 clean = []
