@@ -1,7 +1,7 @@
 """
 Slim "wooden moulding" photo frame for a 300 x 241 mm photo, fully printable:
 4 frame pieces (dovetail joints), 2 back-panel halves, 8 snap-in turn buttons,
-2 keyholes for hanging on the wall.
+one sawtooth hanger in the middle of the top.
 
 Print the frame pieces BACK DOWN (as exported). No supports: the only overhang is
 the 3.5 mm ledge that the photo rests against, which is hidden behind the photo.
@@ -115,13 +115,16 @@ s_wall = (S_RAB + B) / 2                  # middle of the solid wall behind the 
 y_wall, x_wall = WH / 2 + s_wall, WW / 2 + s_wall
 cuts = []
 
-# keyholes (screw/nail head up to 7 mm, shank up to 3.5 mm) on the top
-for kx in (-60.0, 60.0):
-    d = -np.sign(kx)                      # slot runs towards the centre
-    entry = Point(kx, y_wall).buffer(3.8, 32)
-    slot_line = LineString([(kx, y_wall), (kx + d * 9, y_wall)])
-    cuts.append(prism(unary_union([entry, slot_line.buffer(1.8)]), -1, 1.8))
-    cuts.append(prism(unary_union([entry, slot_line.buffer(3.6)]), 1.8, 4.6))
+# IKEA-style sawtooth hanger in the middle of the top: a pocket in the back whose
+# upper edge has small teeth; the nail head goes in, the shank rests in a notch.
+HANG_W, HANG_D, PITCH, TOOTH = 44.0, 4.5, 4.0, 1.6
+s_lo, s_hi = S_RAB + 2.5, B - 4.0          # pocket from / to (measured from window edge)
+pts = [(-HANG_W / 2, WH / 2 + s_lo)]
+xs = np.arange(-HANG_W / 2, HANG_W / 2 + 1e-6, PITCH / 2)
+for i, x in enumerate(xs):
+    pts.append((x, WH / 2 + s_hi - (TOOTH if i % 2 == 0 else 0)))
+pts.append((HANG_W / 2, WH / 2 + s_lo))
+cuts.append(prism(Polygon(pts), -1, HANG_D))
 
 # snap holes for the turn buttons: narrow mouth, wider chamber above (barbed peg clicks in)
 HOLE_MOUTH, HOLE_CH, MOUTH_H, CH_H = 4.9, 5.7, 1.4, 2.2
@@ -155,13 +158,20 @@ def socket(seam):
     return prism(place(dovetail(CLEAR), seam), -1, DT_H + CLEAR)
 
 
-S_TOP, S_RIGHT = (0, y_wall, 0), (x_wall, 0, -90)
-S_BOT, S_LEFT = (0, -y_wall, 180), (-x_wall, 0, 90)
+# seams 30 mm off centre (pinwheel), so the hanger is free and all 4 pieces have the same length
+SHIFT = 30.0
+S_TOP, S_RIGHT = (SHIFT, y_wall, 0), (x_wall, -SHIFT, -90)
+S_BOT, S_LEFT = (-SHIFT, -y_wall, 180), (-x_wall, SHIFT, 90)
 BIG = 1000
 
 
 def quad(sx, sy):
-    return Manifold.cube((BIG, BIG, BIG)).translate((0 if sx > 0 else -BIG, 0 if sy > 0 else -BIG, -BIG / 2))
+    """pinwheel quarters: TL = x<SHIFT & y>SHIFT ... rotationally symmetric."""
+    cx = {(-1, 1): SHIFT, (1, 1): SHIFT, (1, -1): -SHIFT, (-1, -1): -SHIFT}[(sx, sy)]
+    cy = {(-1, 1): SHIFT, (1, 1): -SHIFT, (1, -1): -SHIFT, (-1, -1): SHIFT}[(sx, sy)]
+    x0 = cx if sx > 0 else cx - BIG
+    y0 = cy if sy > 0 else cy - BIG
+    return Manifold.cube((BIG, BIG, BIG)).translate((x0, y0, -BIG / 2))
 
 
 def export(m, name):
