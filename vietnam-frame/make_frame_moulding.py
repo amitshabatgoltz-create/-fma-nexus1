@@ -128,7 +128,7 @@ cuts.append(prism(Polygon(pts), -1, HANG_D))
 
 # snap holes for the turn buttons: narrow mouth, wider chamber above (barbed peg clicks in)
 HOLE_MOUTH, HOLE_CH, MOUTH_H, CH_H = 4.9, 5.7, 1.4, 2.2
-BTN_OFF = S_RAB + 3.6                     # hole centre, from window edge
+BTN_OFF = S_RAB + 5.0                     # hole centre, from window edge
 btn_xy = [(x, sy * (WH / 2 + BTN_OFF)) for x in (-85, 85) for sy in (1, -1)]
 btn_xy += [(sx * (WW / 2 + BTN_OFF), y) for y in (-65, 65) for sx in (1, -1)]
 for (x, y) in btn_xy:
