@@ -46,3 +46,11 @@
 - **חיבור:** אותו זנב-יונה, בגודל מותאם לפס הדק יותר (6/9/8 מ"מ). מרווח של 0.15 מ"מ לכל צד.
 - **גודל החלקים על המגש:** ‏175×140 ו-167×148 מ"מ.
 - **הדפסה, הרכבה ותלייה:** כמו בגרסה הקודמת.
+
+---
+
+# Wood-grain version (folder `wood/`)
+Built with `python3 make_frame_wood.py`. Same slim body as `fine/` (334×279×12 mm, same joints, same photo pocket).
+- Engraved wood grain (0.5 mm lines, 0.4 mm deep): each side has its own grain running along its length.
+- The sides meet at 45° mitre lines in the corners, like a real wooden frame. A few small knots, with the grain bending around them.
+- The pattern is fixed by a seed. Change the seed numbers (11/23/37/53) in `placements` for a different grain.
