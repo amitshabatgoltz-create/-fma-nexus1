@@ -79,13 +79,14 @@ def make_plate(names, fname, cols=5, gap=4):
     allt = trimesh.util.concatenate(parts); allt.apply_translation(-allt.bounds[0]); allt.export(fname)
     print(f"{fname}: {len(names)} tags, {total/1000*1.27:.1f} g PETG, size {np.round(allt.extents,1)} mm")
 
-# usage: python tags.py name=count name=count ...   (count per subject; 30 tags fit on one plate)
-if any('=' in a for a in sys.argv[1:]):
-    order=[]
-    for a in sys.argv[1:]:
-        n,c=a.split('='); order += [n]*int(c)
-    for k in range(0,len(order),30):
-        make_plate(order[k:k+30], f"tags_plate_{k//30+1}.stl")
-else:
-    make_plate(SUBJECTS, 'tags_plate.stl')
-print(f"colour change: at {T:.1f} mm, the start of layer {int(round(T/0.2))+1}")
+if __name__ == "__main__":
+    # usage: python tags.py name=count name=count ...   (count per subject; 30 tags fit on one plate)
+    if any('=' in a for a in sys.argv[1:]):
+        order=[]
+        for a in sys.argv[1:]:
+            n,c=a.split('='); order += [n]*int(c)
+        for k in range(0,len(order),30):
+            make_plate(order[k:k+30], f"tags_plate_{k//30+1}.stl")
+    else:
+        make_plate(SUBJECTS, 'tags_plate.stl')
+    print(f"colour change: at {T:.1f} mm, the start of layer {int(round(T/0.2))+1}")
