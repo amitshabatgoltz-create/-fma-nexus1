@@ -8,7 +8,8 @@ from manifold3d import Manifold as M, CrossSection as CS
 from tags import text_cs   # reuse the Hebrew text from tags.py
 
 TAG_W   = 40     # along the notebook edge (print height)
-TOOTH_L = 16     # how far the teeth reach over the cover
+TOOTH_L = 10     # how far the teeth reach into the notebook
+TOOTH_W = 14     # clip width along the edge: only the teeth part, the name flag stays TAG_W wide
 TOOTH_T = 1.2    # tooth thickness: thin = gentle
 BASE_GAP= 1.0    # gap at the spine
 TIP_GAP = 0.5    # gap near the tips (the cover is pressed here)
@@ -29,11 +30,12 @@ def profile(tip_gap):
     back  = P([(x,-y) for x,y in [(0.5,g0),(-(L-2.5),g1),(-L,g1+LIP),(-L,g1+LIP+t),(-(L-2.5),g1+t),(0.5,g0+t)]])
     spine = P([(0,-(g0+t)),(SPINE,-(g0+t)),(SPINE,g0+t),(0,g0+t)])
     flag  = P([(SPINE-0.5,-FLAG_T/2),(SPINE+FLAG,-FLAG_T/2),(SPINE+FLAG,FLAG_T/2),(SPINE-0.5,FLAG_T/2)])
-    cs = front+back+spine+flag
-    return cs
+    return front+back+spine, flag
 
 def clip(name, tip_gap, dots=0):
-    body = profile(tip_gap).extrude(TAG_W)
+    teeth, flag = profile(tip_gap)
+    # teeth only at the bottom TOOTH_W (they start on the bed, so no supports); the flag runs the full width
+    body = teeth.extrude(TOOTH_W) + flag.extrude(TAG_W)
     cs,(x0,y0,x1,y1) = text_cs(name)
     s = min(TXT_H/(y1-y0), (TAG_W-4)/(x1-x0))
     cs = cs.translate([-(x0+x1)/2,-(y0+y1)/2]).scale([s,s])
