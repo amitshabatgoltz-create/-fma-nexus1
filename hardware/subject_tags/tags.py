@@ -7,7 +7,7 @@ from manifold3d import Manifold as M, CrossSection as CS
 from fontTools.ttLib import TTFont
 from fontTools.pens.basePen import BasePen
 
-SUBJECTS = sys.argv[1:] or ["מתמטיקה", "אנגלית", "עברית", "מדעים", "היסטוריה", 'תנ"ך']
+SUBJECTS = [a for a in sys.argv[1:] if "=" not in a] or ["מתמטיקה", "אנגלית", "עברית", "מדעים", "היסטוריה", 'תנ"ך']
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 # ---------- sizes (mm) ----------
@@ -71,12 +71,21 @@ def tag(txt):
 
 def tm(x):
     me=x.to_mesh(); t=trimesh.Trimesh(me.vert_properties[:,:3], me.tri_verts); t.merge_vertices(); return t
-plate_all, total = [], 0
-for i,s in enumerate(SUBJECTS):
-    t = tm(tag(s)); total += t.volume
-    t.apply_translation([(i%3)*(W+5), -(i//3)*(CLIP_H+FLAG_H+5), 0])
-    plate_all.append(t)
-allt = trimesh.util.concatenate(plate_all); allt.apply_translation(-allt.bounds[0])
-allt.export('tags_plate.stl')
-print(f"{len(SUBJECTS)} tags, {total/1000*1.27:.1f} g PETG ({total/len(SUBJECTS)/1000*1.27:.1f} g each), plate {np.round(allt.extents,1)} mm")
-print(f"colour change: pause at {T:.1f} mm (start of layer {int(round(T/0.2))+1})")
+def make_plate(names, fname, cols=5, gap=4):
+    parts=[]; total=0
+    for i,n in enumerate(names):
+        t = tm(tag(n)); total += t.volume
+        t.apply_translation([(i%cols)*(W+gap), -(i//cols)*(CLIP_H+FLAG_H+gap), 0]); parts.append(t)
+    allt = trimesh.util.concatenate(parts); allt.apply_translation(-allt.bounds[0]); allt.export(fname)
+    print(f"{fname}: {len(names)} tags, {total/1000*1.27:.1f} g PETG, size {np.round(allt.extents,1)} mm")
+
+# usage: python tags.py name=count name=count ...   (count per subject; 30 tags fit on one plate)
+if any('=' in a for a in sys.argv[1:]):
+    order=[]
+    for a in sys.argv[1:]:
+        n,c=a.split('='); order += [n]*int(c)
+    for k in range(0,len(order),30):
+        make_plate(order[k:k+30], f"tags_plate_{k//30+1}.stl")
+else:
+    make_plate(SUBJECTS, 'tags_plate.stl')
+print(f"colour change: at {T:.1f} mm, the start of layer {int(round(T/0.2))+1}")
