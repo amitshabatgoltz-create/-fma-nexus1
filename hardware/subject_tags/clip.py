@@ -13,7 +13,7 @@ CLIP_W   = 14     # along the notebook edge (print height)
 TOOTH_L  = 10     # how far the teeth reach into the notebook
 TOOTH_T  = 1.2
 BASE_GAP = 1.0
-TIP_GAP  = 0.5
+TIP_GAP  = 0.4    # chosen after the test: good on books, notebooks with 2-3 pages
 LIP      = 0.9    # tips flare outward so the cover slides in without a crease
 SPINE    = 6.0    # block at the notebook edge that holds the label
 # ---- label ----
