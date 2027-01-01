@@ -55,7 +55,7 @@ def head(name):
     tested = frame_cs(T) ^ box(-10.4, y0, x1, 10.0)                  # the tested plate, without its outer walls
     plate = full - box(-10.4, y0, x1, 10.0) + tested
     plate += bar(-9.4, 7.4, -3.0, 9.0) + bar(-10.5, 7.9, -8.3, 10.1)     # close the old version holes and corner
-    plate -= CS.circle(LAND_R, 128)
+    plate = (plate - CS.circle(LAND_R, 128)) + arm_cs(T)             # the arm last: its point sits inside the hole
     h = plate.extrude(H-0.2).translate([0,0,HEAD-H]) + plate.offset(-0.15, JoinType.Miter).extrude(0.2).translate([0,0,HEAD-0.2])
     inner = rnd(CS.square([2*IN,2*IN], True), 1)
     h += (full - inner).extrude(HEAD-H+0.01)
@@ -83,6 +83,13 @@ def legs():
     top = lk.legs() ^ M.cube([40,40,40]).translate([-20,-20,lk.FL1-0.01])       # gear and lock as tested
     return b + top.translate([0,0,FL1-lk.FL1])
 
+def check_click(h, L, name):
+    """the plate must contain the whole tested arm, and the teeth must really reach its point"""
+    missing = (arm_cs(T) - h.slice(HEAD-2)).area()
+    v = [(h.translate([0,0,RIM+0.3]) ^ L.rotate([0,0,-a])).volume() for a in range(45)]
+    print(f"   {name}: arm missing {missing:.2f} mm2, free angles {sum(x<0.01 for x in v)}/45, teeth push the arm at {sum(x>0.01 for x in v)}/45")
+    assert missing < 0.01 and min(v) < 0.01 and max(v) > 0.5, "NO CLICK"
+
 if __name__ == "__main__":
     L, C = legs(), lk.cap(); gear_top = FL1+H+0.6
     print("head", 2*HALF, "x", 2*HALF, "x", HEAD, " guide starts", round(HEAD-GUIDE-1.2,1), "below the top")
@@ -91,6 +98,7 @@ if __name__ == "__main__":
         for z in (RIM+0.02, RIM+0.58):
             hh = h.translate([0,0,z]); bare = L - M.cylinder(H+1, LAND_R, LAND_R, 64).translate([0,0,FL1])
             print(n, f"z {z:.2f}: legs {max(0,min((hh^L.rotate([0,0,a])).volume() for a in range(45))):.3f}, whole turn {max((hh^bare.rotate([0,0,a])).volume() for a in range(0,45,5)):.3f}, cap {(hh^C.translate([0,0,gear_top])).volume():.3f}, pieces {len(h.decompose())}")
+        check_click(h, L, n)
         w = box(-7.9,-13,13,9.9) ; a, b = h.slice(HEAD-2)^w, frame_cs(T)^w
         print("   plate vs tested:", round((a-b).area()+(b-a).area(),2), "mm2 (old version holes =", round(2*math.pi*0.64,1),")")
         m = tm(h.rotate([180,0,0]).translate([0,0,HEAD])); m.export(f"head_{n}.stl")
