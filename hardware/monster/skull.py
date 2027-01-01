@@ -32,9 +32,9 @@ def leaf(l, w): return (CS.circle(l, 64).translate([0,l-w/2]) ^ CS.circle(l, 64)
 def both(c): return c + c.mirror([1,0])
 
 def face():
-    """holes: round sockets, upside-down heart nose, slots between clenched teeth (every tooth is a pillar, so it prints)"""
+    """holes: round sockets, triangle nose, slots between clenched teeth (every tooth is a pillar, so it prints)"""
     f = both(CS.circle(3.5, 64).translate([6.1,10.8]))
-    f += both(CS.batch_hull([CS.circle(0.3, 16).translate([0.55,13.3]), CS.circle(0.85, 32).translate([1.25,15.6])]))
+    f += poly([(0,12.9),(1.9,16.2),(-1.9,16.2)]).offset(0.25, JoinType.Round, 2, 24)          # triangle nose
     for x in TEETH_X:
         f += CS.batch_hull([CS.circle(0.45, 24).translate([x, smile(x)-1.75]), CS.circle(0.45, 24).translate([x, smile(x)+1.75])])
     return f
