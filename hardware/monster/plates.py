@@ -1,5 +1,5 @@
-"""Print plates by colour (P2S, 256 x 256). One of each figure, and both click kinds of the monster.
-Usage: python plates.py -> plates/*.3mf, every part is a separate named object, already turned the way it prints."""
+"""Print plates by colour (P2S, 256 x 256). Step 1: one test robot. Step 2: the parts for sale.
+Usage: python plates.py -> plates/1_*.3mf and plates/2_*.3mf, every part is a separate named object, already turned the way it prints."""
 import os, zipfile
 import numpy as np, trimesh
 from manifold3d import Manifold as M
@@ -61,9 +61,15 @@ def build():
     h1, h2 = monster_head(1), monster_head(2)
     h1.export("head_monster_1.stl"); h2.export("head_monster_2.stl")
     legs, cap = split("legs_and_cap.stl"); sk_head, sk_top = split("skull_head_and_top.stl"); L = trimesh.load
-    return {"red":   write("red",   [("monster_head_1_dot",h1),("monster_head_2_dots",h2),("robot_legs_BRIM",L("robot_legs.stl")),("robot_dish",L("robot_antenna_dish.stl"))]),
-            "black": write("black", [("skull_legs_BRIM",L("skull_legs.stl")),("monster_legs_A_BRIM",legs),("monster_legs_B_BRIM",legs),("monster_cap_A",cap),("monster_cap_B",cap)]),
-            "grey":  write("grey",  [("robot_head",L("robot_head.stl"))]),
-            "clear": write("clear", [("skull_head",sk_head),("skull_top",sk_top)])}
+    two = lambda n, m: [(n+"_1", m), (n+"_2", m)]
+    rl, rd, rh, sl = (L(f) for f in ("robot_legs.stl","robot_antenna_dish.stl","robot_head.stl","skull_legs.stl"))
+    # step 1: one robot, to test before the rest (the skull was already printed)
+    write("1_red_test", [("robot_legs_BRIM",rl),("robot_dish",rd)])
+    write("1_grey_test", [("robot_head",rh)])
+    # step 2: two more robots and skulls, one monster of each click kind
+    write("2_red",   [("monster_head_1_dot",h1),("monster_head_2_dots",h2)]+two("robot_legs_BRIM",rl)+two("robot_dish",rd))
+    write("2_black", two("skull_legs_BRIM",sl)+two("monster_legs_BRIM",legs)+two("monster_cap",cap))
+    write("2_grey",  two("robot_head",rh))
+    write("2_clear", two("skull_head",sk_head)+two("skull_top",sk_top))
 
 if __name__ == "__main__": build()
