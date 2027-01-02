@@ -101,7 +101,7 @@ if __name__ == "__main__":
         check_click(h, L, n)
         w = box(-7.9,-13,13,9.9) ; a, b = h.slice(HEAD-2)^w, frame_cs(T)^w
         print("   plate vs tested:", round((a-b).area()+(b-a).area(),2), "mm2 (old version holes =", round(2*math.pi*0.64,1),")")
-        m = tm(h.rotate([180,0,0]).translate([0,0,HEAD])); m.export(f"head_{n}.stl")
+        m = tm(h.rotate([180,0,0]).translate([0,0,HEAD])); m.export(f"head_{n}.stl")          # the monster itself is exported by plates.py, with 1 or 2 dots
         print("   watertight", m.is_watertight, m.extents.round(1), f"{m.volume/1000*1.27:.1f} g if solid")
     m = tm(L + C.translate([30,0,0])); m.apply_translation(-m.bounds[0]); m.export("legs_and_cap.stl")
     print("legs+cap watertight", m.is_watertight, "bodies", m.body_count, m.extents.round(1), f"{m.volume/1000*1.27:.1f} g if solid")
