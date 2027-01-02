@@ -1,4 +1,4 @@
-"""Robot (our own design): grey head, red legs and a red turret with a radar antenna that spins with the legs.
+"""Robot (our own design): grey head, red legs and a red stepped turret with a short tapered mast that spins with the legs.
 Same click, gear, lock and fits as monster3 / skull (both parts compared with the printed tests at the end).
 Usage: python robot.py -> robot_head.stl (grey), robot_legs.stl, robot_antenna.stl (red)"""
 import math
@@ -59,19 +59,14 @@ def legs():
     return b
 
 def cap():
-    """stepped turret with a gear edge and a radar: the tested snap ring at the bottom, hollow above it so the beams can move"""
+    """stepped turret with a gear edge and a short tapered mast: the tested snap ring at the bottom, hollow above it so the beams can move"""
     R = 12.8
     c = M.cylinder(4.0, R, R, 96)
     for i in range(12): c -= M.cube([3.4,3.0,10], True).translate([R+0.2,0,0]).rotate([0,0,30*i+15])
     for r, z0, z1 in ((10.6,3.9,6.8),(7.9,6.7,9.6),(5.2,9.5,12.6)):
         c += M.cylinder(z1-z0-0.6, r, r, 12).translate([0,0,z0]) + M.cylinder(0.61, r, r-0.6, 12).translate([0,0,z1-0.61])
-    # radar: a thick plate that opens at 45 degrees, with pointed windows
-    p = poly([(-4,12.3),(4,12.3),(9.6,17.9),(9.6,22.8),(8.2,24.2),(-8.2,24.2),(-9.6,22.8),(-9.6,17.9)])
-    for x in (-5.4,0,5.4):
-        lo = 16.2 if x == 0 else 18.4
-        p -= poly([(x,lo-1.4),(x+1.5,lo+0.1),(x+1.5,20.6),(x,22.1),(x-1.5,20.6),(x-1.5,lo+0.1)])
-    c += p.extrude(4.4).translate([0,0,-2.2]).rotate([90,0,0])
-    c += M.cylinder(3.2, 1.5, 1.5, 6).translate([-6.4,0,24.1]) + M.cylinder(1.6, 1.5, 1.5, 6).translate([6.4,0,24.1])
+    # a short mast that grows out of the last step and gets narrower, with a blunt tip
+    c += M.cylinder(9.6, 4.6, 2.0, 12).translate([0,0,12.5]) + M.cylinder(0.7, 2.0, 1.3, 12).translate([0,0,22.09])
     hollow = M.cylinder(9.6, 10.0, 0.4, 96).translate([0,0,lk.CAP_T])
     disc = CS.circle(R+1, 96)
     cut = disc - (lk.cap().slice(1.0) + (disc - CS.circle(lk.CAP_R-0.3, 128)))
