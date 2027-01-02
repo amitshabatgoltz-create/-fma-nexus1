@@ -65,8 +65,8 @@ def cap():
     for i in range(12): c -= M.cube([3.4,3.0,10], True).translate([R+0.2,0,0]).rotate([0,0,30*i+15])
     for r, z0, z1 in ((10.6,3.9,6.8),(7.9,6.7,9.6),(5.2,9.5,12.6)):
         c += M.cylinder(z1-z0-0.6, r, r, 12).translate([0,0,z0]) + M.cylinder(0.61, r, r-0.6, 12).translate([0,0,z1-0.61])
-    # a short mast that grows out of the last step and gets narrower, with a blunt tip
-    c += M.cylinder(9.6, 4.6, 2.0, 12).translate([0,0,12.5]) + M.cylinder(0.7, 2.0, 1.3, 12).translate([0,0,22.09])
+    # a short thin mast standing on the last step: 5.6 mm wide at the bottom, 2 mm at the blunt tip
+    c += M.cylinder(9.6, 2.8, 1.0, 32).translate([0,0,12.5]) + M.sphere(1.0, 32).translate([0,0,22.0])
     hollow = M.cylinder(9.6, 10.0, 0.4, 96).translate([0,0,lk.CAP_T])
     disc = CS.circle(R+1, 96)
     cut = disc - (lk.cap().slice(1.0) + (disc - CS.circle(lk.CAP_R-0.3, 128)))
