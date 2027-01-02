@@ -79,7 +79,9 @@ def legs():
     foot = M.cube([4.2,lk.FOOT,1.6], True).translate([12.5,0,0.8])
     root = M.cube([3,lk.FOOT-1,1], True).translate([4,0,8.8])
     leg = M.batch_hull([foot, root])
-    for i in range(lk.LEGS): b += leg.rotate([0,0,360/lk.LEGS*(i+0.5)])
+    # a fin behind every leg, down to the plate: a robot leg snapped in a fall, and the feet came loose without a brim
+    fin = M.batch_hull([M.cube([11.2,3.0,0.4], True).translate([8.4,0,0.2]), M.cube([2,3.0,0.5], True).translate([3.6,0,8.6]), M.cube([1,3.0,0.4], True).translate([13.5,0,1.3])])
+    for i in range(lk.LEGS): b += (leg + fin).rotate([0,0,360/lk.LEGS*(i+0.5)])
     top = lk.legs() ^ M.cube([40,40,40]).translate([-20,-20,lk.FL1-0.01])       # gear and lock as tested
     return b + top.translate([0,0,FL1-lk.FL1])
 

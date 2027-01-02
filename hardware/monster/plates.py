@@ -61,11 +61,11 @@ def build():
     two = lambda n, m: [(n+"_1", m), (n+"_2", m)]
     rl, rd, rh, sl = (L(f) for f in ("robot_legs.stl","robot_antenna_dish.stl","robot_head.stl","skull_legs.stl"))
     # step 1: one robot, to test before the rest (the skull was already printed)
-    write("1_red_test", [("robot_legs_BRIM",rl),("robot_dish",rd)])
+    write("1_red_test", [("robot_legs",rl),("robot_dish",rd)])
     write("1_grey_test", [("robot_head",rh)])
     # step 2: two more robots and skulls, one monster of each click kind
-    write("2_red",   [("monster_head_GENTLE",h1),("monster_head_STRONG",h2)]+two("robot_legs_BRIM",rl)+two("robot_dish",rd))
-    write("2_black", two("skull_legs_BRIM",sl)+two("monster_legs_BRIM",legs)+two("monster_cap",cap))
+    write("2_red",   [("monster_head_GENTLE",h1),("monster_head_STRONG",h2)]+two("robot_legs",rl)+two("robot_dish",rd))
+    write("2_black", two("skull_legs",sl)+two("monster_legs",legs)+two("monster_cap",cap))
     write("2_grey",  two("robot_head",rh))
     write("2_clear", two("skull_head",sk_head)+two("skull_top",sk_top))
 
