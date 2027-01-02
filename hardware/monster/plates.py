@@ -9,14 +9,11 @@ from monster3 import HEAD, HALF, RIM
 from click_test4 import bend, frame_cs, arm_cs, box
 
 def monster_head(kind):
-    """kind 1: light click (1.6 arm), 2: strong click (2.2 arm). Same outside, same legs; dots on the back tell them apart"""
+    """kind 1: light click (1.6 arm), 2: strong click (2.2 arm). Same outside, same legs, no marks"""
     t = {1:1.6, 2:2.2}[kind]; old = m3.T, m3._b
     m3.T, m3._b = t, bend(t)
     try:
         h = m3.head("monster")
-        for i in range(kind):
-            x = (i-(kind-1)/2)*4.5
-            h -= M.cylinder(1.6, 1.2, 1.2, 32).rotate([90,0,0]).translate([x, HALF+0.8, 4.0])        # 0.8 deep
         m3.check_click(h, m3.legs(), f"monster {kind}")
         L = m3.legs(); C = lk.cap().translate([0,0,m3.FL1+m3.H+0.6])
         for z in (RIM+0.02, RIM+0.58):
@@ -59,7 +56,7 @@ def write(name, parts, gap=14):
 
 def build():
     h1, h2 = monster_head(1), monster_head(2)
-    h1.export("head_monster_1.stl"); h2.export("head_monster_2.stl")
+    h1.export("head_monster_gentle.stl"); h2.export("head_monster_strong.stl")
     legs, cap = split("legs_and_cap.stl"); sk_head, sk_top = split("skull_head_and_top.stl"); L = trimesh.load
     two = lambda n, m: [(n+"_1", m), (n+"_2", m)]
     rl, rd, rh, sl = (L(f) for f in ("robot_legs.stl","robot_antenna_dish.stl","robot_head.stl","skull_legs.stl"))
@@ -67,7 +64,7 @@ def build():
     write("1_red_test", [("robot_legs_BRIM",rl),("robot_dish",rd)])
     write("1_grey_test", [("robot_head",rh)])
     # step 2: two more robots and skulls, one monster of each click kind
-    write("2_red",   [("monster_head_1_dot",h1),("monster_head_2_dots",h2)]+two("robot_legs_BRIM",rl)+two("robot_dish",rd))
+    write("2_red",   [("monster_head_GENTLE",h1),("monster_head_STRONG",h2)]+two("robot_legs_BRIM",rl)+two("robot_dish",rd))
     write("2_black", two("skull_legs_BRIM",sl)+two("monster_legs_BRIM",legs)+two("monster_cap",cap))
     write("2_grey",  two("robot_head",rh))
     write("2_clear", two("skull_head",sk_head)+two("skull_top",sk_top))
