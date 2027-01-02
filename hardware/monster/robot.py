@@ -67,10 +67,47 @@ def cap():
         c += M.cylinder(z1-z0-0.6, r, r, 12).translate([0,0,z0]) + M.cylinder(0.61, r, r-0.6, 12).translate([0,0,z1-0.61])
     # a short thin mast standing on the last step: 5.6 mm wide at the bottom, 2 mm at the blunt tip
     c += M.cylinder(9.6, 2.8, 1.0, 32).translate([0,0,18.7]) + M.sphere(1.0, 32).translate([0,0,28.2])
+    return snap(c, R)
+
+def snap(c, R):
+    """cut the tested snap ring into the bottom of a cap, and the hollow above it"""
     hollow = M.cylinder(9.6, 10.0, 0.4, 96).translate([0,0,lk.CAP_T])
     disc = CS.circle(R+1, 96)
     cut = disc - (lk.cap().slice(1.0) + (disc - CS.circle(lk.CAP_R-0.3, 128)))
     return c - hollow - cut.extrude(lk.CAP_T+0.1).translate([0,0,-0.01]) - cut.offset(0.15, JoinType.Miter).extrude(0.21).translate([0,0,-0.01])
+
+def base(R=12.8):
+    """low gear and a cone, shared by the other antennas"""
+    c = M.cylinder(4.0, R, R, 96)
+    for i in range(12): c -= M.cube([3.4,3.0,10], True).translate([R+0.2,0,0]).rotate([0,0,30*i+15])
+    return c + M.cylinder(1.2, 11.0, 11.0, 12).translate([0,0,3.9]) + M.cylinder(7.0, 11.0, 4.2, 12).translate([0,0,5.0])
+
+def dish():
+    """satellite dish, tilted 45 degrees; solid at the back so it prints without supports"""
+    place = lambda b: b.rotate([0,45,0]).translate([0,0,20.0])
+    c = base() + M.batch_hull([M.cylinder(0.5, 4.2, 4.2, 48).translate([0,0,11.5]), place(M.cylinder(1.4, 8.6, 8.6, 64))])
+    c -= place(M.sphere(11.5, 96).translate([0,0,1.4+8.6]))
+    c += place(M.cylinder(8.3, 1.9, 1.3, 24).translate([0,0,-2.5]) + M.sphere(2.1, 32).translate([0,0,6.4]))
+    return snap(c, 12.8)
+
+def coil():
+    """high voltage coil: rings on a thick post and a ball on top"""
+    c = base() + M.cylinder(15, 2.6, 2.6, 32).translate([0,0,11.5])
+    for z, q in ((13.6,5.6),(17.2,5.0),(20.8,4.4)):
+        c += M.cylinder(q-2.4, 2.4, q, 32).translate([0,0,z-(q-2.4)+1]) + M.cylinder(0.8, q, q, 32).translate([0,0,z+0.99]) + M.cylinder(0.5, q, q-0.5, 32).translate([0,0,z+1.78])
+    return snap(c + M.sphere(4.2, 64).translate([0,0,27.2]) + M.cylinder(1.6, 2.6, 3.6, 32).translate([0,0,23.6]), 12.8)
+
+def claw():
+    """three prongs around an energy core"""
+    c = base() + M.cylinder(4.6, 3.6, 2.0, 32).translate([0,0,11.8]) + M.sphere(3.0, 48).translate([0,0,18.2])
+    for i in range(3):
+        p = M.batch_hull([M.cube([3.4,3.8,0.5], True).translate([3.0,0,11.0]), M.cube([3.4,3.8,0.5], True).translate([8.4,0,16.4])])
+        p += M.batch_hull([M.cube([3.4,3.8,0.5], True).translate([8.4,0,16.4]), M.cube([3.0,3.4,0.5], True).translate([8.2,0,21.0])])
+        p += M.batch_hull([M.cube([3.0,3.4,0.5], True).translate([8.2,0,21.0]), M.cube([1.8,2.0,0.5], True).translate([5.6,0,26.0])])
+        c += p.rotate([0,0,120*i])
+    return snap(c, 12.8)
+
+CAPS = {"robot_antenna": cap, "robot_antenna_dish": dish, "robot_antenna_coil": coil, "robot_antenna_claw": claw}
 
 def load(f):
     t = trimesh.load(f); return M(Mesh(np.asarray(t.vertices,np.float32), np.asarray(t.faces,np.uint32)))
@@ -85,7 +122,7 @@ if __name__ == "__main__":
     print("face open:", round((front(face(), 1.5, 3) ^ h).volume(),3))
     print("cap on legs: seated", round((C.translate([0,0,top+0.1])^L).volume(),3), " pulled 0.6 up", round((C.translate([0,0,top+0.6])^L).volume(),2), "pieces", len(C.decompose()))
     m = tm(h.rotate([180,0,0]).translate([0,0,HEAD])); m.export("robot_head.stl"); print("head", m.is_watertight, m.body_count, m.extents.round(1), f"{m.volume/1000*1.27:.1f} g if solid")
-    for n, b in (("robot_legs", L), ("robot_antenna", C)):
+    for n, b in [("robot_legs", L)] + [(n, f()) for n, f in CAPS.items()]:
         m = tm(b); m.export(n+".stl"); print(n, m.is_watertight, m.body_count, m.extents.round(1), f"{m.volume/1000*1.27:.1f} g if solid")
     # the exported files against the parts that were printed and worked
     d = lambda a,b: round((a-b).area()+(b-a).area(),3)
@@ -93,3 +130,7 @@ if __name__ == "__main__":
     print("click plate vs tested", [d(fh.slice(z).mirror([0,1])^w, frame_cs(m3.T)^w) for z in (1,2.5,4)],
           "gear and pin", [d(fl.slice(FL1+z)^near, lk.legs().slice(lk.FL1+z)^near) for z in (0.5,2.5,4.5,6,7.5,9,11)],
           "lock", [d(fc.slice(z)^c, lk.cap().slice(z)^c) for z in (0.1,1,2.2)])
+    for n, f in CAPS.items():
+        k, fc = f(), load(n+".stl")
+        print(n, "lock vs tested", [d(fc.slice(z)^c, lk.cap().slice(z)^c) for z in (0.1,1,2.2)], "seated", round((k.translate([0,0,top+0.1])^L).volume(),3),
+              "pulled", round((k.translate([0,0,top+0.6])^L).volume(),2), "touches head", round(max((h.translate([0,0,RIM+0.58])^k.rotate([0,0,a]).translate([0,0,top])).volume() for a in range(0,360,30)),3))
